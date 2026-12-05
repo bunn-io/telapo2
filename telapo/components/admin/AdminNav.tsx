@@ -15,7 +15,7 @@ const LINKS = [
 export const AdminNav = () => {
   const pathname = usePathname();
   return (
-    <nav className="flex flex-wrap gap-2" aria-label="Admin">
+    <nav className="flex flex-wrap gap-2 print:hidden" aria-label="Admin">
       {LINKS.map((l) => {
         const active = l.exact
           ? pathname === l.href

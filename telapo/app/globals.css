@@ -76,3 +76,15 @@
   background: #1a0a0d;
   border-radius: 16px;
 }
+
+/* Printing: the site is dark on screen, but paper should be plain black on white. */
+@page {
+  margin: 14mm;
+}
+@media print {
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+}

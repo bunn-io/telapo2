@@ -13,7 +13,7 @@ export const NavBar = async () => {
   const loggedIn = user || undefined;
   const isAdmin = loggedIn ? await currentIsAdmin() : false;
   return (
-    <header className="sticky top-0 z-40">
+    <header className="sticky top-0 z-40 print:hidden">
       <div className="w-full h-20 flex justify-between items-center bg-black px-4 md:px-8 text-[#e82f30]">
         <Link href="/" className="christmas-font text-5xl hidden md:block">
           Secret Santa

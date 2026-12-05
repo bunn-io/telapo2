@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button, Checkbox, toast } from "@heroui/react";
 import {
@@ -102,7 +103,14 @@ export function UserManager({
           <option className={adminOption} value="inactive">Inactive</option>
           <option className={adminOption} value="unconfirmed">Data not confirmed</option>
         </select>
-        <Button className="ml-auto" variant="primary" onPress={() => setPanel({ mode: "create" })}>
+        <Link
+          href="/admin/users/print"
+          target="_blank"
+          className="ml-auto rounded-xl border border-white/20 px-4 py-2 text-sm font-semibold hover:border-white/40"
+        >
+          Print participants
+        </Link>
+        <Button variant="primary" onPress={() => setPanel({ mode: "create" })}>
           + Add user
         </Button>
       </div>

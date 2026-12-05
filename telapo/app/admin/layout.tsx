@@ -24,7 +24,7 @@ export default async function AdminLayout({
   // The admin pages sit on dark cards. The root html is the light theme, so HeroUI text
   // (checkbox labels, etc.) would render dark-on-dark. Scope HeroUI's dark theme to this area.
   return (
-    <div className="dark mx-auto w-full max-w-6xl space-y-6 px-4 py-8">
+    <div className="dark mx-auto w-full max-w-6xl space-y-6 px-4 py-8 print:max-w-none print:space-y-0 print:p-0">
       <AdminNav />
       {children}
     </div>
