@@ -14,7 +14,7 @@ export const UpdateProfile = async (formData: FormData) => {
     throw Error();
 
   await prisma.user.update({
-    where: { email: user.valid_email },
+    where: { email: user.email },
     data: { firstName, lastName },
   });
   return revalidatePath("/profile");

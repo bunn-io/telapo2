@@ -22,7 +22,7 @@ export const PasswordReset = ({ token }: { token: string }) => {
       toast("Your password has been changed! Redirecting to login!", {
         type: "success",
       });
-      return redirect("/api/auth/signin");
+      return redirect("/login");
     }
     if (state && "global_error" in state) {
       toast("Oh oh, This link is no longer valid! Redirecting...", {

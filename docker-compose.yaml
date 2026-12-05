@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: postgres:latest
+    image: postgres:18
     environment:
       POSTGRES_USER: db_admin
       POSTGRES_PASSWORD: aHmcgvbQEIEWWXwWFGLp26OwwsxQLiWA
@@ -8,7 +8,8 @@ services:
     ports:
       - "13001:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      # PG 18+ keeps data in a major-version subdirectory, so mount the parent.
+      - postgres_data:/var/lib/postgresql
 
   telapo:
     build:

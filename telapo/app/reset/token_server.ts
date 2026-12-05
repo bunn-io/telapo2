@@ -2,7 +2,7 @@
 
 import prisma from "@/utils/connect";
 import { sendPasswordResetEmail } from "@/server/mailer";
-import { genSalt, hash } from "bcrypt";
+import { setUserPassword } from "@/server/credentials";
 
 type Response = { field_error: string } | { global_error: string } | true;
 
@@ -61,9 +61,6 @@ export async function resetPassword(
   });
   if (!resetEntry) return { global_error: "secret missing" };
   await prisma.pWResetToken.delete({ where: { secret } });
-  await prisma.user.update({
-    where: { id: resetEntry.userId },
-    data: { passhash: await hash(psw, await genSalt(10)) },
-  });
+  await setUserPassword(resetEntry.userId, psw);
   return true;
 }

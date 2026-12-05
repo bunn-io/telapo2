@@ -1,7 +1,7 @@
 import { sendPasswordResetEmail } from "@/server/mailer";
 import prisma from "../../utils/connect";
 async function main() {
-  const basePath = process.env.NEXTAUTH_URL ?? "random.link";
+  const basePath = process.env.BETTER_AUTH_URL ?? "random.link";
   sendPasswordResetEmail({
     email: "boldizsarpal@invenshure.com",
     link: basePath,

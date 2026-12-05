@@ -14,7 +14,13 @@ model User {
     firstName      String
     lastName       String
     familyGroup    String
-    passhash       String
+    passhash       String?
+    emailVerified  Boolean        @default(false)
+    image          String?
+    createdAt      DateTime       @default(now())
+    updatedAt      DateTime       @updatedAt
+    sessions       Session[]
+    accounts       Account[]
     drawsId        String?        @unique @db.Uuid
     draws          User?          @relation("UserDraws", fields: [drawsId], references: [id])
     drawnBy        User[]         @relation("UserDraws")
@@ -27,6 +33,50 @@ model User {
     familyGroupObj FamilyGroup    @relation(fields: [familyGroupId], references: [id])
     familyGroupId  String         @db.Uuid
     wishlists      Wishlist?
+}
+
+model Session {
+    id        String   @id
+    token     String   @unique
+    expiresAt DateTime
+    ipAddress String?
+    userAgent String?
+    userId    String   @db.Uuid
+    user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([userId])
+}
+
+model Account {
+    id                    String    @id
+    accountId             String
+    providerId            String
+    userId                String    @db.Uuid
+    user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+    accessToken           String?
+    refreshToken          String?
+    idToken               String?
+    accessTokenExpiresAt  DateTime?
+    refreshTokenExpiresAt DateTime?
+    scope                 String?
+    password              String?
+    createdAt             DateTime  @default(now())
+    updatedAt             DateTime  @updatedAt
+
+    @@index([userId])
+}
+
+model Verification {
+    id         String   @id
+    identifier String
+    value      String
+    expiresAt  DateTime
+    createdAt  DateTime @default(now())
+    updatedAt  DateTime @updatedAt
+
+    @@index([identifier])
 }
 
 model Wishlist {

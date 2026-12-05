@@ -1,5 +1,5 @@
 import prisma from "../utils/connect";
-import { genSalt, hash } from "bcrypt";
+import { setUserPassword } from "../server/credentials";
 async function main() {
   const users = await prisma.user.findMany();
 
@@ -7,10 +7,7 @@ async function main() {
     Promise.all(
       users.map(async (user) => {
         if (user.email === process.env.ADMIN_EMAIL) return;
-        await prisma.user.update({
-          where: { id: user.id },
-          data: { passhash: await hash("123", await genSalt(10)) },
-        });
+        await setUserPassword(user.id, "123");
       })
     );
   } catch (error) {

@@ -17,6 +17,9 @@ export const sendPasswordResetEmail = async ({
     from: process.env.EMAIL,
     to: email,
     subject: "Password Reset Requested | Secret Santa",
+    // Base64 keeps "=" in the reset token from being quoted-printable
+    // encoded ("=3D"), which would make the link's token unmatchable.
+    textEncoding: "base64",
     text:
       "You have requested a password reset, please navigate to this link: " +
       link,

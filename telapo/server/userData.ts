@@ -1,13 +1,14 @@
 "use server";
 
-import { auth } from "@/app/api/auth/[...nextauth]/auth";
+import { auth } from "@/server/auth";
 import prisma from "@/utils/connect";
+import { headers } from "next/headers";
 
 export const getCurrentUser = async () => {
   const user = await getSessionUser();
-  if (!user || !user.valid_email) throw Error();
+  if (!user || !user.email) throw Error();
   return await prisma.user.findFirstOrThrow({
-    where: { email: user.valid_email },
+    where: { email: user.email },
     select: {
       firstName: true,
       email: true,
@@ -27,7 +28,7 @@ export const getDrewUserWishlist = async () => {
   const sessionUser = await getSessionUser();
   if (!sessionUser) throw Error();
   const user = await prisma.user.findFirstOrThrow({
-    where: { email: sessionUser.valid_email },
+    where: { email: sessionUser.email },
     select: {
       id: true,
       latestDrew: {
@@ -44,7 +45,7 @@ export const getWishlist = async () => {
   const sessionUser = await getSessionUser();
   if (!sessionUser) throw Error();
   const user = await prisma.user.findFirstOrThrow({
-    where: { email: sessionUser.valid_email },
+    where: { email: sessionUser.email },
     select: { id: true },
   });
   if (!user) throw Error();
@@ -55,19 +56,19 @@ export const getWishlist = async () => {
 };
 
 export const getSessionUser = async () => {
-  const session = await auth();
+  const session = await auth.api.getSession({ headers: await headers() });
   const user = session?.user;
   if (!user) return false;
-  return user;
+  return { id: user.id, email: user.email };
 };
 
 export const saveWishlist = async (data: any) => {
   const sessionUser = await getSessionUser();
   if (!sessionUser) throw Error();
   const user = await prisma.user.findFirstOrThrow({
-    where: { email: sessionUser.valid_email },
+    where: { email: sessionUser.email },
     select: { id: true },
-  });
+    });
   await prisma.wishlist.upsert({
     where: { userId: user.id },
     update: { data },

@@ -1,7 +1,7 @@
 import { sendPasswordResetEmail } from "@/server/mailer";
 import prisma from "../utils/connect";
 async function main() {
-  const basePath = process.env.NEXTAUTH_URL;
+  const basePath = process.env.BETTER_AUTH_URL;
   if (!basePath || basePath.length == 0) throw Error("You gotta have this");
   const users = await prisma.user.findMany({
     select: {

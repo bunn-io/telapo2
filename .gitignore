@@ -132,3 +132,6 @@ dist
 *seed.json
 
 .prod.env
+
+# SQL dump
+*dump.sql

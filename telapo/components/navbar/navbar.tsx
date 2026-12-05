@@ -1,10 +1,11 @@
-import { auth } from "@/app/api/auth/[...nextauth]/auth";
+import { getSessionUser } from "@/server/userData";
 import Link from "next/link";
+import { SignOutButton } from "@/components/buttons/signOut";
 
 import { MenuButton } from "./component/MenuButton";
 export const NavBar = async () => {
-  const session = await auth();
-  const loggedIn = session?.user ?? undefined;
+  const user = await getSessionUser();
+  const loggedIn = user || undefined;
   return (
     <div className="w-full h-20 flex justify-between items-center bg-black px-4 md:px-8 text-red-600">
       <Link href="/" className="christmas-font  text-5xl hidden md:block">
@@ -25,16 +26,14 @@ export const NavBar = async () => {
             <Link className="a-button" href={"/profile"}>
               Profile
             </Link>
-            <Link className="a-button" href={"/api/auth/signout"}>
-              Logout
-            </Link>
+            <SignOutButton className="a-button">Logout</SignOutButton>
           </>
         ) : (
           <>
             <Link className="a-button" href={"/reset"}>
               Reset Password
             </Link>
-            <Link href="/api/auth/signin" className="a-button">
+            <Link href="/login" className="a-button">
               Login
             </Link>
           </>

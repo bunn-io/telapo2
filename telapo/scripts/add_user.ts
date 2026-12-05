@@ -1,8 +1,8 @@
 import prisma from "@/utils/connect";
 import { Ask } from "./script-utils/ask";
-import bcrypt from "bcrypt";
 import { Command, Option } from "commander";
 import { Program } from "./script-utils/program";
+import { setUserPassword } from "../server/credentials";
 
 function makeMainProgram() {
   const program = new Command();
@@ -77,16 +77,17 @@ async function main() {
   if (!familyGroups.some((fg) => fg.id === familyGroupId)) {
     throw Error(`Family group ${familyGroupId} does not exist`);
   }
-  await prisma.user.create({
+  const user = await prisma.user.create({
     data: {
       email,
       firstName,
       lastName,
       familyGroupId: familyGroupId,
-      passhash: await bcrypt.hash(familyName, 10),
       familyGroup: familyName,
     },
   });
+  // Initial password is the family name, as before the better-auth switch.
+  await setUserPassword(user.id, familyName);
 }
 
 if (require.main === module) {

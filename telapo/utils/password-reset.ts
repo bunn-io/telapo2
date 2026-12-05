@@ -1,7 +1,7 @@
 import { User } from "@/generated/prisma/client";
 import prisma from "./connect";
 
-const basePath = process.env.NEXTAUTH_URL;
+const basePath = process.env.BETTER_AUTH_URL;
 if (!basePath || basePath.length == 0) throw Error("You gotta have this");
 
 export async function createPasswordResetToken(user: User): Promise<string> {

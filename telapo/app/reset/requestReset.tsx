@@ -15,7 +15,7 @@ const PasswordResetRequest = ({ baseUrl }: { baseUrl: string }) => {
         type: "success",
       });
       setTimeout(() => {
-        redirect("/api/auth/signin");
+        redirect("/login");
       }, 3000);
     }
   }, [state]);

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Menu } from "lucide-react";
 import { useEffect, useState } from "react";
+import { SignOutButton } from "@/components/buttons/signOut";
 
 export const MenuButton = ({ loggedIn }: { loggedIn: boolean }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -46,9 +47,7 @@ export const MenuButton = ({ loggedIn }: { loggedIn: boolean }) => {
               <Link href="/profile">
                 <button className="a-button h-fit">Profile</button>
               </Link>
-              <Link href="/api/auth/signout">
-                <button className="a-button h-fit">Logout</button>
-              </Link>
+              <SignOutButton className="a-button h-fit">Logout</SignOutButton>
             </>
           )}
           {!loggedIn && (
@@ -56,7 +55,7 @@ export const MenuButton = ({ loggedIn }: { loggedIn: boolean }) => {
               <Link href="/reset">
                 <button className="a-button h-fit">Reset Password</button>
               </Link>
-              <Link href="/api/auth/signin">
+              <Link href="/login">
                 <button className="a-button h-fit">Login</button>
               </Link>
             </>
