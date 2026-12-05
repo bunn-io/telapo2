@@ -3,7 +3,7 @@ services:
     image: postgres:18
     environment:
       POSTGRES_USER: db_admin
-      POSTGRES_PASSWORD: aHmcgvbQEIEWWXwWFGLp26OwwsxQLiWA
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env file}
       POSTGRES_DB: app
     ports:
       - "13001:5432"
@@ -23,6 +23,64 @@ services:
       NEXT_PUBLIC_API_URL: http://localhost:5432
     depends_on:
       - postgres
+
+  # Export: writes a plain SQL dump of the app database to ./backups/.
+  #   docker compose --profile tools run --rm db-export
+  db-export:
+    image: postgres:18
+    profiles: ["tools"]
+    depends_on:
+      - postgres
+    environment:
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGUSER: db_admin
+      PGDATABASE: app
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env file}
+    volumes:
+      - ./backups:/backups
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        file="/backups/app-$$(date -u +%Y%m%d-%H%M%S).sql"
+        pg_dump --file="$$file"
+        echo "Exported to $$file"
+
+  # Import: replaces everything in the app database with a SQL dump.
+  # DUMP_FILE is relative to the project root (default: telapo_dump.sql).
+  #   docker compose --profile tools run --rm -e CONFIRM_REPLACE=yes db-import
+  #   docker compose --profile tools run --rm -e CONFIRM_REPLACE=yes -e DUMP_FILE=backups/app-....sql db-import
+  db-import:
+    image: postgres:18
+    profiles: ["tools"]
+    depends_on:
+      - postgres
+    environment:
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGUSER: db_admin
+      PGDATABASE: app
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env file}
+      DUMP_FILE: ${DUMP_FILE:-telapo_dump.sql}
+      CONFIRM_REPLACE: ${CONFIRM_REPLACE:-}
+    volumes:
+      - ./:/project:ro
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        if [ "$$CONFIRM_REPLACE" != "yes" ]; then
+          echo "This drops every table in the '$$PGDATABASE' database and loads $$DUMP_FILE."
+          echo "Re-run with CONFIRM_REPLACE=yes to continue."
+          exit 1
+        fi
+        test -f "/project/$$DUMP_FILE" || { echo "No such dump: $$DUMP_FILE"; exit 1; }
+        psql -v ON_ERROR_STOP=1 -q -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public;"
+        psql -v ON_ERROR_STOP=1 -q -f "/project/$$DUMP_FILE"
+        echo "Imported $$DUMP_FILE into $$PGDATABASE"
 
 volumes:
   postgres_data:

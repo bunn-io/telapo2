@@ -138,3 +138,5 @@ dist
 
 # Mockups
 mockups/
+# Database exports made with the db-export compose service
+backups/
