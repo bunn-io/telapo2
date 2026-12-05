@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button, Checkbox, toast } from "@heroui/react";
 import {
+  clearAllWishlists,
+  clearUserWishlist,
   createUser,
   deleteUser,
   resetUserPassword,
@@ -44,6 +46,7 @@ export function UserManager({
       active: users.filter((u) => u.isActive).length,
       admins: users.filter((u) => u.isAdmin).length,
       unconfirmed: users.filter((u) => !u.dataConfirmedAt).length,
+      withWishlist: users.filter((u) => u.hasWishlist).length,
     }),
     [users]
   );
@@ -182,6 +185,8 @@ export function UserManager({
         Showing {visible.length} of {users.length}.
       </p>
 
+      <ClearAllWishlists count={stats.withWishlist} onChanged={() => router.refresh()} />
+
       {panel?.mode === "create" && (
         <UserPanel
           key="create"
@@ -204,6 +209,56 @@ export function UserManager({
         />
       )}
     </div>
+  );
+}
+
+function ClearAllWishlists({ count, onChanged }: { count: number; onChanged: () => void }) {
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  async function clearAll() {
+    setBusy(true);
+    try {
+      const res = await clearAllWishlists();
+      if (!res.ok) {
+        toast.danger(res.error);
+        return;
+      }
+      toast.success(res.cleared === 1 ? "1 wishlist cleared" : `${res.cleared} wishlists cleared`);
+      setConfirming(false);
+      onChanged();
+    } catch {
+      toast.danger("Something went wrong. You may have lost your admin access.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className={adminCard + " space-y-2"}>
+      <h2 className="text-lg">Wishlists</h2>
+      <p className={adminMuted + " text-sm"}>
+        {count === 0
+          ? "No one has saved a wishlist yet."
+          : `${count} ${count === 1 ? "person has" : "people have"} a saved wishlist. Clear them all when a new Christmas starts, or clear a single person from their edit panel.`}
+      </p>
+      {count > 0 &&
+        (confirming ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-sm text-[#ff9a9b]">This deletes every wishlist and can&apos;t be undone.</span>
+            <Button size="sm" variant="danger" isPending={busy} onPress={clearAll}>
+              Yes, clear {count === 1 ? "it" : `all ${count}`}
+            </Button>
+            <Button size="sm" variant="ghost" isDisabled={busy} onPress={() => setConfirming(false)}>
+              Keep them
+            </Button>
+          </div>
+        ) : (
+          <Button size="sm" variant="danger-soft" onPress={() => setConfirming(true)}>
+            Clear all wishlists
+          </Button>
+        ))}
+    </section>
   );
 }
 
@@ -267,6 +322,7 @@ function UserPanel({
   const [error, setError] = useState<string | null>(null);
   const [secret, setSecret] = useState<Secret | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -332,6 +388,16 @@ function UserPanel({
     if (!res) return;
     if (!res.ok) return setError(res.error);
     toast.success(`Reset link sent to ${user.email}`);
+  }
+
+  async function clearWishlist() {
+    if (!user) return;
+    const res = await run("clear", () => clearUserWishlist(user.id));
+    setConfirmClear(false);
+    if (!res) return;
+    if (!res.ok) return setError(res.error);
+    toast.success(`${user.firstName}'s wishlist cleared`);
+    onChanged();
   }
 
   async function remove() {
@@ -527,6 +593,26 @@ function UserPanel({
               <p className={adminMuted + " text-xs"}>
                 A new password signs the person out everywhere. The reset link goes to {user.email}.
               </p>
+            </div>
+
+            <div className="space-y-2">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#b9a89a]">Wishlist</p>
+              {!user.hasWishlist ? (
+                <p className={adminMuted + " text-xs"}>{user.firstName} has no saved wishlist.</p>
+              ) : confirmClear ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button size="sm" variant="danger" isPending={busy === "clear"} onPress={clearWishlist}>
+                    Yes, clear {user.firstName}&apos;s wishlist
+                  </Button>
+                  <Button size="sm" variant="ghost" onPress={() => setConfirmClear(false)}>
+                    Keep
+                  </Button>
+                </div>
+              ) : (
+                <Button size="sm" variant="danger-soft" onPress={() => setConfirmClear(true)}>
+                  Clear wishlist
+                </Button>
+              )}
             </div>
 
             <div className="space-y-2">

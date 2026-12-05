@@ -1,8 +1,8 @@
-import { getCurrentUser, getWishlist } from "@/server/userData";
+import { getCurrentUser } from "@/server/userData";
+import { getMyWishlist } from "@/server/wishlist";
 import { redirect } from "next/navigation";
-import { WishlistEditor } from "./wishlist-editor";
-import Head from "next/head";
 import { Metadata } from "next";
+import { WishlistMaker } from "@/components/wishlist/WishlistMaker";
 
 export const metadata: Metadata = {
   title: "Secret Santa - My Wishlist",
@@ -10,18 +10,17 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
-  let user: Awaited<ReturnType<typeof getCurrentUser>>;
   try {
-    user = await getCurrentUser();
+    await getCurrentUser();
   } catch {
     return redirect("/");
   }
-  const whishlist = await getWishlist();
+  const { wishlist, converted } = await getMyWishlist();
+
+  // HeroUI is on the light theme at the root; scope its dark theme to these dark cards.
   return (
-    <>
-      <div className="flex justify-center min-w-xl">
-        <WishlistEditor initialData={whishlist?.data} />
-      </div>
-    </>
+    <div className="dark mx-auto w-full max-w-3xl px-4 py-8">
+      <WishlistMaker initial={wishlist} converted={converted} />
+    </div>
   );
 }

@@ -307,6 +307,23 @@ export async function sendResetLink(id: string, baseUrl: string): Promise<Action
   return { ok: true };
 }
 
+/** Removes one person's wishlist. They see the normal empty editor afterwards. */
+export async function clearUserWishlist(id: string): Promise<ActionResult<{ cleared: number }>> {
+  await requireAdmin();
+  if (!uuid.safeParse(id).success) return fail("Unknown user");
+  const target = await prisma.user.findUnique({ where: { id }, select: { id: true } });
+  if (!target) return fail("Unknown user");
+  const res = await prisma.wishlist.deleteMany({ where: { userId: id } });
+  return { ok: true, cleared: res.count };
+}
+
+/** Removes every wishlist, for example when a new Christmas starts. */
+export async function clearAllWishlists(): Promise<ActionResult<{ cleared: number }>> {
+  await requireAdmin();
+  const res = await prisma.wishlist.deleteMany({});
+  return { ok: true, cleared: res.count };
+}
+
 export async function deleteUser(id: string): Promise<ActionResult> {
   const me = await requireAdmin();
   if (!uuid.safeParse(id).success) return fail("Unknown user");

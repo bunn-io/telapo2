@@ -2,7 +2,6 @@
 
 import { auth } from "@/server/auth";
 import prisma from "@/utils/connect";
-import type { Prisma } from "@/generated/prisma/client";
 import { headers } from "next/headers";
 
 export const getCurrentUser = async () => {
@@ -26,36 +25,6 @@ export const getCurrentUser = async () => {
     },
   });
 };
-export const getDrewUserWishlist = async () => {
-  const sessionUser = await getSessionUser();
-  if (!sessionUser) throw Error();
-  const user = await prisma.user.findFirstOrThrow({
-    where: { email: sessionUser.email },
-    select: {
-      id: true,
-      latestDrew: {
-        select: {
-          whoWasDrawn: { select: { wishlists: { select: { data: true } } } },
-        },
-      },
-    },
-  });
-  return user.latestDrew?.whoWasDrawn?.wishlists?.data;
-};
-
-export const getWishlist = async () => {
-  const sessionUser = await getSessionUser();
-  if (!sessionUser) throw Error();
-  const user = await prisma.user.findFirstOrThrow({
-    where: { email: sessionUser.email },
-    select: { id: true },
-  });
-  if (!user) throw Error();
-  const wishlist = await prisma.wishlist.findFirst({
-    where: { userId: user.id },
-  });
-  return wishlist;
-};
 
 export const getSessionUser = async () => {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -64,22 +33,7 @@ export const getSessionUser = async () => {
   return { id: user.id, email: user.email };
 };
 
-export const saveWishlist = async (data: Prisma.InputJsonValue) => {
-  const sessionUser = await getSessionUser();
-  if (!sessionUser) throw Error();
-  const user = await prisma.user.findFirstOrThrow({
-    where: { email: sessionUser.email },
-    select: { id: true },
-    });
-  await prisma.wishlist.upsert({
-    where: { userId: user.id },
-    update: { data },
-    create: { userId: user.id, data },
-  });
-  return {
-    success: true,
-  };
-};
+// Wishlist reads and writes live in server/wishlist.ts.
 
 export const confirmDataCorrect = async () => {
   const sessionUser = await getSessionUser();
