@@ -1,32 +1,36 @@
 @import url("https://fonts.googleapis.com/css2?family=Lexend:wght@100..900&display=swap");
 @import "tailwindcss";
+@import "@heroui/styles";
 @plugin '@tailwindcss/typography';
-@layer utilities {
-  :root {
-    --background: #ffffff;
-    --foreground: #171717;
-  }
 
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --background: #0a0a0a;
-      --foreground: #ededed;
-    }
-  }
-
-  @font-face {
-    font-family: "ChristmasFont";
-    src: url("/fonts/christmasFont.otf") format("opentype");
-    font-weight: normal; /* Adjust if needed: normal, bold, etc. */
-    font-style: normal; /* Adjust if needed: normal, italic, etc. */
-  }
-  @font-face {
-    font-family: "PlayFul";
-    src: url("/fonts/playful.otf") format("opentype");
-    font-weight: normal; /* Adjust if needed: normal, bold, etc. */
-    font-style: normal; /* Adjust if needed: normal, italic, etc. */
-  }
+@theme {
+  --font-sans: "Lexend", sans-serif;
+  --color-festive-red: #e82f30;
+  --color-festive-green: #6f9175;
 }
+
+:root {
+  --accent: #b22734;
+  --accent-foreground: #ffffff;
+  --success: #2e8b57;
+  --success-foreground: #ffffff;
+  --focus: #2e8b57;
+  --link: #b22734;
+}
+
+@font-face {
+  font-family: "ChristmasFont";
+  src: url("/fonts/christmasFont.otf") format("opentype");
+  font-weight: normal;
+  font-style: normal;
+}
+@font-face {
+  font-family: "PlayFul";
+  src: url("/fonts/playful.otf") format("opentype");
+  font-weight: normal;
+  font-style: normal;
+}
+
 .lexend-text {
   font-family: "Lexend", sans-serif;
   font-optical-sizing: auto;
@@ -38,35 +42,4 @@
 }
 .play {
   font-family: "PlayFul", sans-serif;
-}
-
-body {
-  color: var(--foreground);
-  font-family: "Lexend", sans-serif;
-}
-
-input {
-  border-radius: 0.5rem;
-  color: #2f6e6c;
-  width: 100%;
-  margin: 0.5rem 0;
-  height: 2rem;
-  padding: 0.5rem;
-}
-button[type="submit"] {
-  background-color: #b22734;
-  padding: 0.5rem 1rem;
-  border-radius: 9999px;
-  color: white;
-  font-weight: bold;
-}
-
-.a-button {
-  padding: 0.5rem;
-  border-radius: 0.5rem;
-  background-color: #f0f0f0;
-}
-
-button[disabled] {
-  opacity: 0.5;
 }

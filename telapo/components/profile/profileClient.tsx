@@ -1,4 +1,5 @@
 import { User } from "@/generated/prisma/client";
+import { Button, Form, Input, Label, TextField } from "@heroui/react";
 import { UpdateProfile } from "./profileServer";
 export const ProfileEdit = (
   profile: Pick<User, "email" | "familyGroup" | "firstName" | "lastName">
@@ -24,32 +25,32 @@ export const ProfileEdit = (
   );
 };
 
+const profileLabel = "play font-bold text-3xl text-[#1e312d]";
+
 export const ProfileForm = (
   profile: Pick<User, "email" | "familyGroup" | "firstName" | "lastName">
 ) => {
   return (
-    <form action={UpdateProfile} className="text-[#1e312d] w-full">
-      <h1 className="play  font-bold text-3xl">Email</h1>
-      <input type="email" name="" id="" disabled value={profile.email} />
-      <h1 className="play font-bold text-3xl">First Name</h1>
-      <input
-        type="text"
-        name="firstName"
-        id=""
-        defaultValue={profile.firstName}
-      />
-      <h1 className="play font-bold text-3xl">Last Name</h1>
-      <input
-        type="text"
-        name="lastName"
-        id=""
-        defaultValue={profile.lastName}
-      />
-      <h1 className="play font-bold text-3xl">You are part of</h1>
-      <input type="fam" name="" id="" disabled value={profile.familyGroup} />
-      <div className="w-full flex justify-center">
-        <button type="submit">Save Changes</button>
+    <Form action={UpdateProfile} className="flex w-full flex-col gap-2">
+      <TextField isReadOnly type="email" value={profile.email}>
+        <Label className={profileLabel}>Email</Label>
+        <Input />
+      </TextField>
+      <TextField name="firstName" defaultValue={profile.firstName}>
+        <Label className={profileLabel}>First Name</Label>
+        <Input />
+      </TextField>
+      <TextField name="lastName" defaultValue={profile.lastName}>
+        <Label className={profileLabel}>Last Name</Label>
+        <Input />
+      </TextField>
+      <TextField isReadOnly value={profile.familyGroup}>
+        <Label className={profileLabel}>You are part of</Label>
+        <Input />
+      </TextField>
+      <div className="w-full flex justify-center pt-2">
+        <Button type="submit">Save Changes</Button>
       </div>
-    </form>
+    </Form>
   );
 };

@@ -38,3 +38,5 @@ generated/
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+# heroui-agents-md
+.heroui-docs/

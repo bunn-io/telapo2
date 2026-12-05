@@ -2,6 +2,7 @@ import { getCurrentUser } from "@/server/userData";
 import { redirect } from "next/navigation";
 import { Metadata } from "next";
 import Link from "next/link";
+import { linkVariants } from "@heroui/styles";
 
 export const metadata: Metadata = {
   title: "Secret Santa - Secret",
@@ -49,8 +50,13 @@ export default async function Page() {
               <h2>
                 {drawn?.lastName} {drawn?.firstName}
               </h2>
-              <h3 className="text-blue-500">
-                <Link href={"/secret/wishlist"}>View their wishlist</Link>
+              <h3>
+                <Link
+                  href={"/secret/wishlist"}
+                  className={linkVariants().base()}
+                >
+                  View their wishlist
+                </Link>
               </h3>
             </>
           ) : (

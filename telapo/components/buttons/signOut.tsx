@@ -2,26 +2,31 @@
 
 import { ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import { Button, type ButtonProps } from "@heroui/react";
 import { authClient } from "@/utils/auth-client";
 
 export const SignOutButton = ({
-  className,
   children = "Logout",
-}: {
-  className?: string;
+  variant = "secondary",
+  onSignOut,
+  ...props
+}: Omit<ButtonProps, "onPress" | "children"> & {
   children?: ReactNode;
+  onSignOut?: () => void;
 }) => {
   const router = useRouter();
   return (
-    <button
-      className={className}
-      onClick={async () => {
+    <Button
+      variant={variant}
+      {...props}
+      onPress={async () => {
         await authClient.signOut();
+        onSignOut?.();
         router.push("/");
         router.refresh();
       }}
     >
       {children}
-    </button>
+    </Button>
   );
 };

@@ -1,6 +1,7 @@
 "use client";
 import { User } from "@/generated/prisma/client";
 import dynamic from "next/dynamic";
+import { Card } from "@heroui/react";
 
 const Editor = dynamic(() => import("@/components/editor/Editor"), {
   ssr: false,
@@ -15,13 +16,15 @@ export const ReadonlyWishlist = ({
 }) => {
   return (
     <>
-      <div className="max-w-4xl m-20 p-5 bg-white rounded-xl flex flex-col text-black">
-        <div className="flex justify-between items-center">
-          <h1 className="text-2xl font-bold">
+      <Card className="max-w-4xl m-20 p-5">
+        <Card.Header>
+          <Card.Title className="text-2xl font-bold">
             {user.firstName} {user.lastName}'s Wishlist
-          </h1>
-        </div>
-        <p>You might get some inspiration from these ideas!</p>
+          </Card.Title>
+          <Card.Description>
+            You might get some inspiration from these ideas!
+          </Card.Description>
+        </Card.Header>
 
         <div className="w-full h-full m-5  prose max-w-none">
           {data && (
@@ -34,7 +37,7 @@ export const ReadonlyWishlist = ({
           )}
           {!data && <p>No wishlist found</p>}
         </div>
-      </div>
+      </Card>
     </>
   );
 };

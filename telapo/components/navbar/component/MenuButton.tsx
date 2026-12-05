@@ -2,66 +2,70 @@
 
 import Link from "next/link";
 import { Menu } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { Button, Drawer } from "@heroui/react";
+import { buttonVariants } from "@heroui/styles";
 import { SignOutButton } from "@/components/buttons/signOut";
+
+const menuLink = buttonVariants({ variant: "secondary", fullWidth: true });
 
 export const MenuButton = ({ loggedIn }: { loggedIn: boolean }) => {
   const [isOpen, setIsOpen] = useState(false);
-  function clickOutside(e: MouseEvent) {
-    e.stopPropagation();
-    setIsOpen(false);
-  }
-  useEffect(() => {
-    if (isOpen) {
-      document.addEventListener("click", clickOutside);
-      return () => {
-        document.removeEventListener("click", clickOutside);
-      };
-    }
-  }, [isOpen]);
+  const close = () => setIsOpen(false);
+  const links = loggedIn
+    ? [
+        { href: "/", label: "Home" },
+        { href: "/profile/wishlist", label: "My Wishlist" },
+        { href: "/secret", label: "Secret" },
+        { href: "/profile", label: "Profile" },
+      ]
+    : [
+        { href: "/reset", label: "Reset Password" },
+        { href: "/login", label: "Login" },
+      ];
+
   return (
     <>
-      <button className="md:hidden" onClick={() => setIsOpen(!isOpen)}>
-        <Menu />
-      </button>
-      <div
-        className="md:hidden fixed top-0 right-0 w-full h-full bg-black"
-        style={{
-          transform: isOpen ? "translateX(30%)" : "translateX(100%)",
-          transition: "transform 0.3s ease-in-out",
-        }}
-        onClick={(e) => e.stopPropagation()}
+      <Button
+        isIconOnly
+        aria-label="Open menu"
+        variant="ghost"
+        className="md:hidden text-red-600"
+        onPress={() => setIsOpen(true)}
       >
-        <div className="flex flex-col space-x-1 space-y-1  w-[70%] pr-4">
-          {loggedIn && (
-            <>
-              <Link href="/">
-                <button className="a-button h-fit">Home</button>
-              </Link>
-              <Link href="/profile/wishlist">
-                <button className="a-button h-fit">My Wishlist</button>
-              </Link>
-              <Link href="/secret">
-                <button className="a-button h-fit">Secret</button>
-              </Link>
-              <Link href="/profile">
-                <button className="a-button h-fit">Profile</button>
-              </Link>
-              <SignOutButton className="a-button h-fit">Logout</SignOutButton>
-            </>
-          )}
-          {!loggedIn && (
-            <>
-              <Link href="/reset">
-                <button className="a-button h-fit">Reset Password</button>
-              </Link>
-              <Link href="/login">
-                <button className="a-button h-fit">Login</button>
-              </Link>
-            </>
-          )}
-        </div>
-      </div>
+        <Menu />
+      </Button>
+      <Drawer.Backdrop isOpen={isOpen} onOpenChange={setIsOpen}>
+        <Drawer.Content placement="right">
+          <Drawer.Dialog>
+            <Drawer.CloseTrigger />
+            <Drawer.Header>
+              <Drawer.Heading className="christmas-font text-3xl text-red-600">
+                Santa
+              </Drawer.Heading>
+            </Drawer.Header>
+            <Drawer.Body>
+              <nav className="flex flex-col gap-2">
+                {links.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    className={menuLink}
+                    onClick={close}
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+                {loggedIn && (
+                  <SignOutButton variant="primary" fullWidth onSignOut={close}>
+                    Logout
+                  </SignOutButton>
+                )}
+              </nav>
+            </Drawer.Body>
+          </Drawer.Dialog>
+        </Drawer.Content>
+      </Drawer.Backdrop>
     </>
   );
 };
