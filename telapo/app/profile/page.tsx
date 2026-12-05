@@ -13,8 +13,14 @@ export default async function Page() {
     return redirect("/");
   }
   return (
-    <div className="flex w-full h-full items-center justify-center bg-black/20">
-      <ProfileEdit {...user}></ProfileEdit>
+    <div className="flex w-full justify-center px-4 py-10">
+      <ProfileEdit
+        email={user.email}
+        firstName={user.firstName}
+        lastName={user.lastName}
+        familyGroup={user.familyGroup}
+        dataConfirmed={!!user.dataConfirmedAt}
+      />
     </div>
   );
 }

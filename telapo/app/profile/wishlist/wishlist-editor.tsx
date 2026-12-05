@@ -1,8 +1,8 @@
 "use client";
 
-import { saveWishlist } from "@/server/userData";
 import dynamic from "next/dynamic";
 import { useState } from "react";
+import type { OutputData } from "@editorjs/editorjs";
 import { Button, Card, toast } from "@heroui/react";
 import sample from "./sample.json";
 
@@ -10,8 +10,10 @@ const Editor = dynamic(() => import("@/components/editor/Editor"), {
   ssr: false,
 });
 
-export const WishlistEditor = ({ initialData }: { initialData: any }) => {
-  const [editorData, setEditorData] = useState<any>(initialData);
+export const WishlistEditor = ({ initialData }: { initialData?: unknown }) => {
+  const [editorData, setEditorData] = useState<OutputData | undefined>(
+    (initialData ?? undefined) as OutputData | undefined
+  );
   const [showSample, setShowSample] = useState<boolean>(
     Boolean(initialData) == false
   );

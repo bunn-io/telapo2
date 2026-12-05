@@ -9,12 +9,13 @@ import { SignOutButton } from "@/components/buttons/signOut";
 
 const menuLink = buttonVariants({ variant: "secondary", fullWidth: true });
 
-export const MenuButton = ({ loggedIn }: { loggedIn: boolean }) => {
+export const MenuButton = ({ loggedIn, isAdmin = false }: { loggedIn: boolean; isAdmin?: boolean }) => {
   const [isOpen, setIsOpen] = useState(false);
   const close = () => setIsOpen(false);
   const links = loggedIn
     ? [
         { href: "/", label: "Home" },
+        ...(isAdmin ? [{ href: "/admin", label: "Admin" }] : []),
         { href: "/profile/wishlist", label: "My Wishlist" },
         { href: "/secret", label: "Secret" },
         { href: "/profile", label: "Profile" },

@@ -43,3 +43,36 @@
 .play {
   font-family: "PlayFul", sans-serif;
 }
+
+/* Festive look, shared with the mockups in /mockups */
+:root {
+  --ss-red: #e82f30;
+  --ss-red-deep: #b22734;
+  --ss-green: #2e8b57;
+  --ss-cream: #f4e7d7;
+  --ss-muted: #b9a89a;
+  --ss-surface: rgba(24, 9, 12, 0.86);
+}
+
+.candy-stripe {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--ss-red) 0 10px,
+    var(--ss-cream) 10px 20px
+  );
+}
+
+/* Candy-cane border around a dark card */
+.candy-frame {
+  padding: 6px;
+  border-radius: 22px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--ss-red) 0 12px,
+    var(--ss-cream) 12px 24px
+  );
+}
+.candy-inner {
+  background: #1a0a0d;
+  border-radius: 16px;
+}

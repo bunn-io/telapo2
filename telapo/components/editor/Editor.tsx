@@ -1,7 +1,11 @@
 // This is my Editorjs component, better if make a seperate component and use it
 
 import { useEffect, useRef } from "react";
-import EditorJS, { ToolConstructable, ToolSettings } from "@editorjs/editorjs";
+import EditorJS, {
+  OutputData,
+  ToolConstructable,
+  ToolSettings,
+} from "@editorjs/editorjs";
 
 import Code from "@editorjs/code";
 import Delimiter from "@editorjs/delimiter";
@@ -83,8 +87,8 @@ function Editor({
   },
   readonly = false,
 }: {
-  data: any;
-  onChange: (content: any) => void;
+  data?: OutputData;
+  onChange: (content: OutputData) => void;
   holder: string;
   style?: React.CSSProperties;
   readonly?: boolean;
@@ -101,7 +105,7 @@ function Editor({
         placeholder: "Start writting here..",
         tools: EDITOR_TOOLS,
         data,
-        async onChange(api, event) {
+        async onChange(api) {
           const content = await api.saver.save();
           // console.log(content, "sdfb");
           onChange(content);
@@ -117,6 +121,8 @@ function Editor({
         ref.current.destroy();
       }
     };
+    // The editor is created once per mount on purpose; props are read at init only.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

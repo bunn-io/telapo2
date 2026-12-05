@@ -135,3 +135,6 @@ dist
 
 # SQL dump
 *dump.sql
+
+# Mockups
+mockups/

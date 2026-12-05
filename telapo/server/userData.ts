@@ -2,6 +2,7 @@
 
 import { auth } from "@/server/auth";
 import prisma from "@/utils/connect";
+import type { Prisma } from "@/generated/prisma/client";
 import { headers } from "next/headers";
 
 export const getCurrentUser = async () => {
@@ -13,6 +14,7 @@ export const getCurrentUser = async () => {
       firstName: true,
       email: true,
       lastName: true,
+      dataConfirmedAt: true,
       latestDrew: {
         select: {
           whoWasDrawn: {
@@ -62,7 +64,7 @@ export const getSessionUser = async () => {
   return { id: user.id, email: user.email };
 };
 
-export const saveWishlist = async (data: any) => {
+export const saveWishlist = async (data: Prisma.InputJsonValue) => {
   const sessionUser = await getSessionUser();
   if (!sessionUser) throw Error();
   const user = await prisma.user.findFirstOrThrow({
@@ -77,4 +79,14 @@ export const saveWishlist = async (data: any) => {
   return {
     success: true,
   };
+};
+
+export const confirmDataCorrect = async () => {
+  const sessionUser = await getSessionUser();
+  if (!sessionUser) throw Error();
+  await prisma.user.update({
+    where: { email: sessionUser.email },
+    data: { dataConfirmedAt: new Date() },
+  });
+  return { success: true };
 };

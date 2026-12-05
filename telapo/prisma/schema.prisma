@@ -1,134 +1,171 @@
 datasource db {
-    provider = "postgresql"
+  provider = "postgresql"
 }
 
 generator client {
-    provider   = "prisma-client" // or `prisma-client-js`
-    output     = "../generated/prisma"
-    engineType = "client" // enable Prisma ORM without Rust
+  provider   = "prisma-client" // or `prisma-client-js`
+  output     = "../generated/prisma"
+  engineType = "client" // enable Prisma ORM without Rust
 }
 
 model User {
-    id             String         @id @default(uuid()) @db.Uuid
-    email          String         @unique
-    firstName      String
-    lastName       String
-    familyGroup    String
-    passhash       String?
-    emailVerified  Boolean        @default(false)
-    image          String?
-    createdAt      DateTime       @default(now())
-    updatedAt      DateTime       @updatedAt
-    sessions       Session[]
-    accounts       Account[]
-    drawsId        String?        @unique @db.Uuid
-    draws          User?          @relation("UserDraws", fields: [drawsId], references: [id])
-    drawnBy        User[]         @relation("UserDraws")
-    PWReset        PWResetToken[]
-    latestDrew     LatestDrew?    @relation("LatestDrew")
-    latestDrawn    LatestDrew?    @relation("LatestDrawn")
-    drawnByHistory DrawHistory[]  @relation("DrawnByHistory")
-    drewHistory    DrawHistory[]  @relation("DrewHistory")
-    isActive       Boolean        @default(true)
-    familyGroupObj FamilyGroup    @relation(fields: [familyGroupId], references: [id])
-    familyGroupId  String         @db.Uuid
-    wishlists      Wishlist?
+  id              String         @id @default(uuid()) @db.Uuid
+  email           String         @unique
+  firstName       String
+  lastName        String
+  familyGroup     String
+  passhash        String?
+  emailVerified   Boolean        @default(false)
+  image           String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  sessions        Session[]
+  accounts        Account[]
+  drawsId         String?        @unique @db.Uuid
+  draws           User?          @relation("UserDraws", fields: [drawsId], references: [id])
+  drawnBy         User[]         @relation("UserDraws")
+  PWReset         PWResetToken[]
+  latestDrew      LatestDrew?    @relation("LatestDrew")
+  latestDrawn     LatestDrew?    @relation("LatestDrawn")
+  drawnByHistory  DrawHistory[]  @relation("DrawnByHistory")
+  drewHistory     DrawHistory[]  @relation("DrewHistory")
+  isActive        Boolean        @default(true)
+  familyGroupObj  FamilyGroup    @relation(fields: [familyGroupId], references: [id])
+  familyGroupId   String         @db.Uuid
+  wishlists       Wishlist?
+  isAdmin         Boolean        @default(false)
+  dataConfirmedAt DateTime?
+  drawsGiven      DrawPair[]     @relation("PairGiver")
+  drawsReceived   DrawPair[]     @relation("PairReceiver")
 }
 
 model Session {
-    id        String   @id
-    token     String   @unique
-    expiresAt DateTime
-    ipAddress String?
-    userAgent String?
-    userId    String   @db.Uuid
-    user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
+  id        String   @id
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-    @@index([userId])
+  @@index([userId])
 }
 
 model Account {
-    id                    String    @id
-    accountId             String
-    providerId            String
-    userId                String    @db.Uuid
-    user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-    accessToken           String?
-    refreshToken          String?
-    idToken               String?
-    accessTokenExpiresAt  DateTime?
-    refreshTokenExpiresAt DateTime?
-    scope                 String?
-    password              String?
-    createdAt             DateTime  @default(now())
-    updatedAt             DateTime  @updatedAt
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String    @db.Uuid
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
 
-    @@index([userId])
+  @@index([userId])
 }
 
 model Verification {
-    id         String   @id
-    identifier String
-    value      String
-    expiresAt  DateTime
-    createdAt  DateTime @default(now())
-    updatedAt  DateTime @updatedAt
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 
-    @@index([identifier])
+  @@index([identifier])
 }
 
 model Wishlist {
-    userId String @id @db.Uuid
-    user   User   @relation(fields: [userId], references: [id])
-    data   Json   @default("{}")
+  userId String @id @db.Uuid
+  user   User   @relation(fields: [userId], references: [id])
+  data   Json   @default("{}")
 
-    @@unique([userId])
+  @@unique([userId])
 }
 
 model FamilyGroup {
-    id          String @id @default(uuid()) @db.Uuid
-    displayName String @unique
-    users       User[]
+  id          String @id @default(uuid()) @db.Uuid
+  displayName String @unique
+  users       User[]
 }
 
 model PWResetToken {
-    id     String @id @default(uuid()) @db.Uuid
-    secret String @unique
-    target User   @relation(fields: [userId], references: [id])
-    userId String @db.Uuid
+  id     String @id @default(uuid()) @db.Uuid
+  secret String @unique
+  target User   @relation(fields: [userId], references: [id])
+  userId String @db.Uuid
 }
 
 model LatestDrew {
-    whoDrew       User   @relation("LatestDrew", fields: [whoDrewId], references: [id])
-    whoDrewId     String @unique @db.Uuid
-    whoWasDrawn   User   @relation("LatestDrawn", fields: [whoWasDrawnId], references: [id])
-    whoWasDrawnId String @unique @db.Uuid
+  whoDrew       User   @relation("LatestDrew", fields: [whoDrewId], references: [id])
+  whoDrewId     String @unique @db.Uuid
+  whoWasDrawn   User   @relation("LatestDrawn", fields: [whoWasDrawnId], references: [id])
+  whoWasDrawnId String @unique @db.Uuid
 
-    @@unique([whoDrewId, whoWasDrawnId])
+  @@unique([whoDrewId, whoWasDrawnId])
 }
 
 model DrawHistory {
-    whoDrew       User   @relation("DrewHistory", fields: [whoDrewId], references: [id])
-    whoDrewId     String @db.Uuid
-    whoWasDrawn   User   @relation("DrawnByHistory", fields: [whoWasDrawnId], references: [id])
-    whoWasDrawnId String @db.Uuid
-    drewYear      Int    @default(2025)
+  whoDrew       User   @relation("DrewHistory", fields: [whoDrewId], references: [id])
+  whoDrewId     String @db.Uuid
+  whoWasDrawn   User   @relation("DrawnByHistory", fields: [whoWasDrawnId], references: [id])
+  whoWasDrawnId String @db.Uuid
+  drewYear      Int    @default(2025)
 
-    @@unique([whoDrewId, whoWasDrawnId, drewYear])
+  @@unique([whoDrewId, whoWasDrawnId, drewYear])
 }
 
-model DrawSeed {
-    id        String   @id @default(uuid()) @db.Uuid
-    seed      Json
-    createdAt DateTime @default(now())
+// A seed holds only anonymous slots and links. No people.
+// groups: [{ id: "G1", preferredFamilyGroupId: "<uuid>", size: 8 }]
+// edges:  [{ from: "G1-0", to: "G3-1" }]  (slot ids)
+model Seed {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  groups    Json
+  edges     Json
+  usedCount Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  draws     Draw[]
+}
+
+// A confirmed draw for one year. Pairs are real people placed into seed slots.
+model Draw {
+  id          String     @id @default(uuid()) @db.Uuid
+  year        Int
+  seedId      String?    @db.Uuid
+  seed        Seed?      @relation(fields: [seedId], references: [id], onDelete: SetNull)
+  pairs       DrawPair[]
+  createdAt   DateTime   @default(now())
+  publishedAt DateTime?
+}
+
+model DrawPair {
+  id         String @id @default(uuid()) @db.Uuid
+  drawId     String @db.Uuid
+  draw       Draw   @relation(fields: [drawId], references: [id], onDelete: Cascade)
+  slot       String
+  giverId    String @db.Uuid
+  giver      User   @relation("PairGiver", fields: [giverId], references: [id])
+  receiverId String @db.Uuid
+  receiver   User   @relation("PairReceiver", fields: [receiverId], references: [id])
+
+  @@unique([drawId, giverId])
+  @@unique([drawId, receiverId])
 }
 
 model CustomMigration {
-    id            String   @id @default(uuid()) @db.Uuid
-    migrationName String   @unique
-    success       Boolean  @default(true)
-    errorMessage  String?
-    createdAt     DateTime @default(now())
+  id            String   @id @default(uuid()) @db.Uuid
+  migrationName String   @unique
+  success       Boolean  @default(true)
+  errorMessage  String?
+  createdAt     DateTime @default(now())
 }

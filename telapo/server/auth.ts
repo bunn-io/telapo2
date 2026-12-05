@@ -17,4 +17,18 @@ export const auth = betterAuth({
     // Database-backed sessions stored in the Session table.
     expiresIn: 60 * 60 * 24 * 7,
   },
+  databaseHooks: {
+    session: {
+      create: {
+        // Deactivated users (see /admin/users) cannot start a session.
+        before: async (session) => {
+          const user = await prisma.user.findUnique({
+            where: { id: session.userId },
+            select: { isActive: true },
+          });
+          if (!user?.isActive) return false;
+        },
+      },
+    },
+  },
 });

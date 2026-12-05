@@ -2,6 +2,7 @@
 import { User } from "@/generated/prisma/client";
 import dynamic from "next/dynamic";
 import { Card } from "@heroui/react";
+import type { OutputData } from "@editorjs/editorjs";
 
 const Editor = dynamic(() => import("@/components/editor/Editor"), {
   ssr: false,
@@ -11,15 +12,16 @@ export const ReadonlyWishlist = ({
   data,
   user,
 }: {
-  data?: any;
+  data?: unknown;
   user: Pick<User, "firstName" | "lastName">;
 }) => {
+  const hasData = Boolean(data);
   return (
     <>
       <Card className="max-w-4xl m-20 p-5">
         <Card.Header>
           <Card.Title className="text-2xl font-bold">
-            {user.firstName} {user.lastName}'s Wishlist
+            {user.firstName} {user.lastName}&apos;s Wishlist
           </Card.Title>
           <Card.Description>
             You might get some inspiration from these ideas!
@@ -27,15 +29,15 @@ export const ReadonlyWishlist = ({
         </Card.Header>
 
         <div className="w-full h-full m-5  prose max-w-none">
-          {data && (
+          {hasData && (
             <Editor
-              data={data}
+              data={data as OutputData}
               onChange={() => {}}
               readonly
               holder="wishlist"
             />
           )}
-          {!data && <p>No wishlist found</p>}
+          {!hasData && <p>No wishlist found</p>}
         </div>
       </Card>
     </>

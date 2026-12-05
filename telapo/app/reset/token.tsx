@@ -55,60 +55,62 @@ export const PasswordReset = ({ token }: { token: string }) => {
 
   return (
     <div className="flex min-h-[calc(100vh-5rem)] items-center justify-center p-4">
-      <Card className="w-full max-w-md">
-        <Card.Header className="text-center">
-          <Card.Title className="text-2xl text-success">
-            🎅 Reset Your Secret Santa Password! 🎄
-          </Card.Title>
-          <Card.Description>
-            Let’s secure your gift-giving mission! 🎁
-          </Card.Description>
-        </Card.Header>
-        <Form action={formAction}>
-          <Card.Content className="flex flex-col gap-4">
-            <TextField name="psw" value={password} onChange={setPassword}>
-              <Label>🎁 Create a New Password</Label>
-              <InputGroup variant="secondary">
-                <InputGroup.Input
-                  type={showPassword ? "text" : "password"}
-                  placeholder="Enter your new password..."
-                />
-                {visibilityToggle}
-              </InputGroup>
-            </TextField>
-            <TextField
-              name="psw_confirm"
-              value={confirmPassword}
-              onChange={setConfirmPassword}
-              isInvalid={mismatch}
-            >
-              <Label>🎄 Confirm Your Password</Label>
-              <InputGroup variant="secondary">
-                <InputGroup.Input
-                  type={showPassword ? "text" : "password"}
-                  placeholder="Re-enter your new password..."
-                />
-                {visibilityToggle}
-              </InputGroup>
-              <FieldError>❌ Ho ho oh no! Passwords don’t match.</FieldError>
-            </TextField>
-          </Card.Content>
-          <Card.Footer className="mt-4 flex flex-col gap-3">
-            <Button type="submit" fullWidth isPending={loading}>
-              {({ isPending }) =>
-                isPending ? (
-                  <Spinner color="current" size="sm" />
-                ) : (
-                  "🎅 Save Password"
-                )
-              }
-            </Button>
-            <p className="text-sm text-muted text-center">
-              Need help? Contact the elves at support! 🎅
-            </p>
-          </Card.Footer>
-        </Form>
-      </Card>
+      <div className="candy-frame w-full max-w-md">
+        <Card className="w-full">
+          <Card.Header className="text-center">
+            <Card.Title className="text-2xl text-success">
+              🎅 Reset Your Secret Santa Password! 🎄
+            </Card.Title>
+            <Card.Description>
+              Let’s secure your gift-giving mission! 🎁
+            </Card.Description>
+          </Card.Header>
+          <Form action={formAction}>
+            <Card.Content className="flex flex-col gap-4">
+              <TextField name="psw" value={password} onChange={setPassword}>
+                <Label>🎁 Create a New Password</Label>
+                <InputGroup variant="secondary">
+                  <InputGroup.Input
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Enter your new password..."
+                  />
+                  {visibilityToggle}
+                </InputGroup>
+              </TextField>
+              <TextField
+                name="psw_confirm"
+                value={confirmPassword}
+                onChange={setConfirmPassword}
+                isInvalid={mismatch}
+              >
+                <Label>🎄 Confirm Your Password</Label>
+                <InputGroup variant="secondary">
+                  <InputGroup.Input
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Re-enter your new password..."
+                  />
+                  {visibilityToggle}
+                </InputGroup>
+                <FieldError>❌ Ho ho oh no! Passwords don’t match.</FieldError>
+              </TextField>
+            </Card.Content>
+            <Card.Footer className="mt-4 flex flex-col gap-3">
+              <Button type="submit" fullWidth isPending={loading}>
+                {({ isPending }) =>
+                  isPending ? (
+                    <Spinner color="current" size="sm" />
+                  ) : (
+                    "🎅 Save Password"
+                  )
+                }
+              </Button>
+              <p className="text-sm text-muted text-center">
+                Need help? Contact the elves at support! 🎅
+              </p>
+            </Card.Footer>
+          </Form>
+        </Card>
+      </div>
     </div>
   );
 };
