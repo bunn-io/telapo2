@@ -23,6 +23,8 @@ FROM base AS builder
 WORKDIR /app
 COPY . .
 COPY --from=deps /app/node_modules ./node_modules
+# Prisma client generated in the deps stage (generated/ is gitignored, so a clean clone lacks it)
+COPY --from=deps /app/generated ./generated
 RUN corepack enable
 # Next.js collects completely anonymous telemetry data about general usage.
 # Learn more here: https://nextjs.org/telemetry

@@ -1,0 +1,38 @@
+# Dependencies are installed inside the image
+node_modules
+**/node_modules
+
+# Build output and caches (rebuilt inside the image)
+.next
+out
+tsconfig.tsbuildinfo
+
+# Prisma client is generated inside the image (see Dockerfile deps stage)
+generated
+
+# Local secrets and env files
+.env
+.env.*
+*.env
+
+# Version control and local data
+.git
+.gitignore
+.yarn/cache
+backups
+*dump.sql
+draws.json
+
+# Editor and OS noise
+.DS_Store
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Docs and tooling not needed at build time
+Dockerfile
+.dockerignore
+README.md
+AGENTS.md
+.heroui-docs
