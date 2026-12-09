@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Button, toast } from "@heroui/react";
 import { fetchLinkPreview } from "@/server/linkPreview";
 import { saveWishlist } from "@/server/wishlist";
@@ -61,6 +62,11 @@ function hostOf(url: string): string {
 const smallButton =
   "rounded-lg border border-white/15 px-2 py-1 text-xs text-white hover:border-white/40 disabled:cursor-not-allowed disabled:opacity-30";
 
+/** Pointer left the browser window itself. A trip onto the scrollbar stays inside these bounds. */
+function pointerLeftWindow(point: { clientX: number; clientY: number }, width: number, height: number): boolean {
+  return point.clientY <= 0 || point.clientX <= 0 || point.clientX >= width || point.clientY >= height;
+}
+
 export function WishlistMaker({ initial, converted }: { initial: WishlistV2; converted: boolean }) {
   const [wl, setWl] = useState<WishlistV2>(initial);
   const [savedSnapshot, setSavedSnapshot] = useState(() => JSON.stringify(initial));
@@ -70,6 +76,40 @@ export function WishlistMaker({ initial, converted }: { initial: WishlistV2; con
   const [mode, setMode] = useState<"edit" | "preview">("edit");
 
   const dirty = useMemo(() => JSON.stringify(wl) !== savedSnapshot, [wl, savedSnapshot]);
+  const [leaveOpen, setLeaveOpen] = useState(false);
+  const leaveOpenRef = useRef(false);
+  const bannerRef = useRef<HTMLDivElement>(null);
+
+  function dismissLeave() {
+    leaveOpenRef.current = false;
+    setLeaveOpen(false);
+  }
+
+  useEffect(() => {
+    if (!dirty) return;
+    const show = () => {
+      if (leaveOpenRef.current) return;
+      leaveOpenRef.current = true;
+      setLeaveOpen(true);
+    };
+    const onPointerOut = (e: MouseEvent) => {
+      if (e.relatedTarget instanceof Node && document.documentElement.contains(e.relatedTarget)) return;
+      if (!pointerLeftWindow(e, window.innerWidth, window.innerHeight)) return;
+      show();
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") show();
+    };
+    const root = document.documentElement;
+    root.addEventListener("mouseleave", onPointerOut);
+    window.addEventListener("blur", show);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      root.removeEventListener("mouseleave", onPointerOut);
+      window.removeEventListener("blur", show);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [dirty]);
 
   useEffect(() => {
     if (!dirty) return;
@@ -79,6 +119,23 @@ export function WishlistMaker({ initial, converted }: { initial: WishlistV2; con
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
+
+  useEffect(() => {
+    if (dirty) return;
+    if (!leaveOpenRef.current) return;
+    leaveOpenRef.current = false;
+    setLeaveOpen(false);
+  }, [dirty]);
+
+  useEffect(() => {
+    if (!leaveOpen) return;
+    bannerRef.current?.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") dismissLeave();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [leaveOpen]);
 
   const patchItem = (id: string, patch: Partial<WishlistItem>) =>
     setWl((w) => ({ ...w, items: w.items.map((i) => (i.id === id ? { ...i, ...patch } : i)) }));
@@ -451,14 +508,66 @@ export function WishlistMaker({ initial, converted }: { initial: WishlistV2; con
         </>
       )}
 
-      <div className="sticky bottom-4 z-10 flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#120609] px-4 py-3 shadow-lg">
-        <span className={"text-sm " + (dirty ? "text-[#ffc15a]" : adminMuted)}>
-          {dirty ? "You have unsaved changes" : "All changes saved"}
-        </span>
-        <Button variant="primary" isPending={saving} isDisabled={!dirty} onPress={save}>
-          Save wishlist
-        </Button>
+      <div className={"sticky bottom-4 z-10 " + (dirty ? "unsaved-bar-in" : "")}>
+        <div className={dirty ? "candy-frame shadow-[0_16px_48px_rgba(232,47,48,0.45)]" : ""}>
+          <div
+            className={
+              "flex flex-wrap items-center justify-between gap-3 " +
+              (dirty
+                ? "candy-inner px-5 py-4"
+                : "rounded-2xl border border-white/10 bg-[#120609] px-4 py-3 shadow-lg")
+            }
+            role="status"
+          >
+            <p className={dirty ? "text-lg font-semibold text-[#ffc15a]" : "text-sm " + adminMuted}>
+              {dirty ? "You have unsaved changes" : "All changes saved"}
+            </p>
+            <Button variant="primary" size={dirty ? "lg" : "md"} isPending={saving} isDisabled={!dirty} onPress={save}>
+              Save wishlist
+            </Button>
+          </div>
+        </div>
       </div>
+
+      {leaveOpen &&
+        createPortal(
+          <div className="dark fixed inset-0 z-[80] print:hidden">
+            <div className="absolute inset-0 bg-black/75" onClick={dismissLeave} />
+            <div
+              ref={bannerRef}
+              role="alertdialog"
+              aria-modal="true"
+              aria-labelledby="unsaved-leave-title"
+              aria-describedby="unsaved-leave-desc"
+              tabIndex={-1}
+              className="unsaved-banner-in relative z-10 mx-auto w-full max-w-3xl px-4 pt-8 outline-none sm:pt-16"
+            >
+              <div className="candy-frame shadow-2xl">
+                <div className="candy-inner space-y-5 p-6 sm:p-8">
+                  <div>
+                    <p className={adminEyebrow}>Unsaved changes</p>
+                    <h2 id="unsaved-leave-title" className="mt-2 text-3xl text-[#f4e7d7] sm:text-4xl">
+                      Wait — your wishlist is not saved
+                    </h2>
+                    <p id="unsaved-leave-desc" className={adminMuted + " mt-3 max-w-xl text-base"}>
+                      You were about to leave this window with changes still on the page. Save them so your Santa sees
+                      the latest list.
+                    </p>
+                  </div>
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <Button variant="primary" isPending={saving} onPress={save}>
+                      Save wishlist
+                    </Button>
+                    <Button variant="outline" onPress={dismissLeave}>
+                      Keep editing
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }

@@ -77,6 +77,34 @@
   border-radius: 16px;
 }
 
+@keyframes unsaved-banner-in {
+  from {
+    opacity: 0;
+    transform: translateY(-1.25rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.unsaved-banner-in {
+  animation: unsaved-banner-in 0.28s ease-out;
+}
+
+@keyframes unsaved-bar-in {
+  from {
+    opacity: 0.5;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.unsaved-bar-in {
+  animation: unsaved-bar-in 0.28s ease-out;
+}
+
 /* Printing: the site is dark on screen, but paper should be plain black on white. */
 @page {
   margin: 14mm;
