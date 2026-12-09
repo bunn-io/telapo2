@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { NavBar } from "@/components/navbar/navbar";
-import { Toast } from "@heroui/react";
+import { ToastProvider } from "@/components/toast-provider";
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
   variable: "--font-geist-sans",
@@ -32,7 +32,7 @@ export default function RootLayout({
         <NavBar />
 
         {children}
-        <Toast.Provider placement="top" />
+        <ToastProvider />
       </body>
     </html>
   );

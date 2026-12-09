@@ -1,4 +1,6 @@
-import { User } from "@/generated/prisma/client";
+"use client";
+
+import type { User } from "@/generated/prisma/client";
 import { Button, Card, Form, Input, Label, TextField } from "@heroui/react";
 import { UpdateProfile } from "./profileServer";
 import { DataConfirmBanner } from "./DataConfirmBanner";
