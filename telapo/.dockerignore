@@ -36,3 +36,5 @@ Dockerfile
 README.md
 AGENTS.md
 .heroui-docs
+tests
+scripts

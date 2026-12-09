@@ -3,6 +3,7 @@
 FROM node:26-alpine AS base
 # Node 26 no longer ships Corepack, which this project uses to run Yarn 4.
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm install -g corepack && corepack enable
 
 # Install dependencies only when needed
@@ -10,9 +11,15 @@ FROM base AS deps
 # Check https://github.com/nodejs/docker-node/tree/b4117f9333da4138b03a546ec926ef50a31506c3#nodealpine to understand why libc6-compat might be needed.
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
+# Heap cap for this stage. Override with build-arg NODE_MAX_OLD_SPACE_SIZE
+# (Dokploy env of the same name is wired in docker-compose.prod.yaml).
+ARG NODE_MAX_OLD_SPACE_SIZE=1280
+ENV NODE_OPTIONS="--max-old-space-size=${NODE_MAX_OLD_SPACE_SIZE}"
+ENV YARN_CACHE_FOLDER=/root/.yarn/cache
 # Install dependencies based on the preferred package manager
 COPY package.json yarn.lock* .yarnrc.yml ./
-RUN yarn install --immutable
+RUN --mount=type=cache,target=/root/.yarn/cache \
+    yarn install --immutable
 
 # GENERATE PRISMA BINARY
 COPY ./prisma ./prisma
@@ -23,24 +30,26 @@ RUN yarn prisma generate
 # Rebuild the source code only when needed
 FROM base AS builder
 WORKDIR /app
+ARG NODE_MAX_OLD_SPACE_SIZE=1280
+ENV NODE_OPTIONS="--max-old-space-size=${NODE_MAX_OLD_SPACE_SIZE}"
+# One webpack worker and webpack's lower-memory mode. See next.config.ts.
+ENV LOW_MEMORY_BUILD=1
+ENV RAYON_NUM_THREADS=1
 COPY . .
 COPY --from=deps /app/node_modules ./node_modules
 # Prisma client generated in the deps stage (generated/ is gitignored, so a clean clone lacks it)
 COPY --from=deps /app/generated ./generated
-# Next.js collects completely anonymous telemetry data about general usage.
-# Learn more here: https://nextjs.org/telemetry
-# Uncomment the following line in case you want to disable telemetry during the build.
-# ENV NEXT_TELEMETRY_DISABLED=1
 
-RUN yarn run build
+# Webpack uses less RAM than the default Turbopack production build.
+# The cache mount keeps rebuilds from redoing unchanged compilation.
+RUN --mount=type=cache,target=/app/.next/cache \
+    yarn next build --webpack
 
 # Production image, copy all the files and run next
 FROM base AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
-# Uncomment the following line in case you want to disable telemetry during runtime.
-# ENV NEXT_TELEMETRY_DISABLED=1
 
 RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs

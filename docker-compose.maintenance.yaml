@@ -1,0 +1,25 @@
+# Second Dokploy Compose app. It owns the public domain and stays running
+# when the telapo app is stopped, so visitors see the maintenance page
+# while that app is rebuilt.
+#
+# Dokploy setup (once):
+#   Compose path: docker-compose.maintenance.yaml
+#   Domain on service `maintenance`, port 80
+#   Leave Isolated Deployments off, on this app and on telapo.
+#
+# Rebuild: on the telapo app, click Stop, then Deploy.
+services:
+  maintenance:
+    build:
+      context: ./deploy
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    mem_limit: 32m
+    expose:
+      - "80"
+    networks:
+      - dokploy-network
+
+networks:
+  dokploy-network:
+    external: true

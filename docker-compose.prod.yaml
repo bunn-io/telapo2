@@ -1,11 +1,32 @@
-# Production stack for Dokploy. The dev stack is docker-compose.yaml (unchanged).
-# Values come from the Dokploy Environment tab and are read through ${...} interpolation.
-# Only the telapo service is exposed, through a Dokploy domain (port 3000).
-# Postgres has no published port and is reachable only inside the compose network.
+# Production stack for the telapo Dokploy app.
+# The public domain is on the separate maintenance app
+# (docker-compose.maintenance.yaml), which proxies here.
+#
+# telapo-app is the name the maintenance page uses on dokploy-network.
+# Leave Isolated Deployments off, or that name is not visible.
+#
+# On a small instance: Stop this app in Dokploy, then Deploy.
+# The maintenance app keeps serving while the build uses the freed RAM.
+#
+# Optional Dokploy env NODE_MAX_OLD_SPACE_SIZE (default 1280) caps the Node
+# heap during the image build.
 services:
   postgres:
     image: postgres:18
     restart: unless-stopped
+    mem_limit: 384m
+    # Defaults size caches from the host RAM. Cap them so Postgres cannot
+    # grow into the memory the build needs.
+    command:
+      - postgres
+      - -c
+      - shared_buffers=64MB
+      - -c
+      - work_mem=4MB
+      - -c
+      - maintenance_work_mem=32MB
+      - -c
+      - max_connections=40
     environment:
       POSTGRES_USER: db_admin
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the Dokploy environment}
@@ -18,7 +39,10 @@ services:
     build:
       context: ./telapo
       dockerfile: Dockerfile
+      args:
+        NODE_MAX_OLD_SPACE_SIZE: ${NODE_MAX_OLD_SPACE_SIZE:-1280}
     restart: unless-stopped
+    mem_limit: 512m
     environment:
       DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in the Dokploy environment}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Set BETTER_AUTH_SECRET in the Dokploy environment}
@@ -30,6 +54,15 @@ services:
       EMAIL_DEBUG: ${EMAIL_DEBUG:-false}
     depends_on:
       - postgres
+    networks:
+      default: {}
+      dokploy-network:
+        aliases:
+          - telapo-app
+
+networks:
+  dokploy-network:
+    external: true
 
 volumes:
   postgres_data:
