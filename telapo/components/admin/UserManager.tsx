@@ -599,19 +599,29 @@ function UserPanel({
               <p className="text-xs font-semibold uppercase tracking-wider text-[#b9a89a]">Wishlist</p>
               {!user.hasWishlist ? (
                 <p className={adminMuted + " text-xs"}>{user.firstName} has no saved wishlist.</p>
-              ) : confirmClear ? (
-                <div className="flex flex-wrap items-center gap-2">
-                  <Button size="sm" variant="danger" isPending={busy === "clear"} onPress={clearWishlist}>
-                    Yes, clear {user.firstName}&apos;s wishlist
-                  </Button>
-                  <Button size="sm" variant="ghost" onPress={() => setConfirmClear(false)}>
-                    Keep
-                  </Button>
-                </div>
               ) : (
-                <Button size="sm" variant="danger-soft" onPress={() => setConfirmClear(true)}>
-                  Clear wishlist
-                </Button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Link
+                    href={`/admin/wishlists/${user.id}`}
+                    className="rounded-xl border border-white/20 px-3 py-1.5 text-sm hover:border-white/40"
+                  >
+                    View wishlist
+                  </Link>
+                  {confirmClear ? (
+                    <>
+                      <Button size="sm" variant="danger" isPending={busy === "clear"} onPress={clearWishlist}>
+                        Yes, clear {user.firstName}&apos;s wishlist
+                      </Button>
+                      <Button size="sm" variant="ghost" onPress={() => setConfirmClear(false)}>
+                        Keep
+                      </Button>
+                    </>
+                  ) : (
+                    <Button size="sm" variant="danger-soft" onPress={() => setConfirmClear(true)}>
+                      Clear wishlist
+                    </Button>
+                  )}
+                </div>
               )}
             </div>
 

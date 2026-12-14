@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/admin/draw", label: "Draw" },
   { href: "/admin/history", label: "History" },
   { href: "/admin/users", label: "Users" },
+  { href: "/admin/wishlists", label: "Wishlists" },
 ];
 
 export const AdminNav = () => {

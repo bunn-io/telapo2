@@ -1,7 +1,9 @@
 "use server";
 
+import { z } from "zod";
 import prisma from "@/utils/connect";
 import type { Prisma } from "@/generated/prisma/client";
+import { requireAdmin } from "@/server/admin";
 import { getSessionUser } from "@/server/userData";
 import { checkPreviewUrl } from "@/utils/link-preview";
 import {
@@ -63,6 +65,38 @@ export async function getGifteeWishlist(): Promise<{
   return {
     person: { firstName: giftee.firstName, lastName: giftee.lastName },
     wishlist: toWishlistV2(giftee.wishlists?.data),
+  };
+}
+
+export type AdminWishlist = {
+  person: { firstName: string; lastName: string; familyName: string };
+  wishlist: WishlistV2;
+};
+
+/**
+ * Any person's wishlist, for an admin. Old rows are converted to the safe v2 shape.
+ * Returns null when the id is not a real user.
+ */
+export async function getUserWishlistForAdmin(userId: string): Promise<AdminWishlist | null> {
+  await requireAdmin();
+  if (!z.guid().safeParse(userId).success) return null;
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      firstName: true,
+      lastName: true,
+      familyGroupObj: { select: { displayName: true } },
+      wishlists: { select: { data: true } },
+    },
+  });
+  if (!user) return null;
+  return {
+    person: {
+      firstName: user.firstName,
+      lastName: user.lastName,
+      familyName: user.familyGroupObj.displayName,
+    },
+    wishlist: toWishlistV2(user.wishlists?.data),
   };
 }
 
